@@ -14,7 +14,7 @@ This exploratory project examines the challenge of **evaluating agentic systems 
 This project follows a controlled experimental approach to analyze agent behavior under varying evidence quality. It constructs **three graph-based scenarios**—clean, noisy, and incomplete—derived from the same attack chain (Please refer to the graphs in the [scenario_graphs folder](results/scenario_graphs) folder), and **evaluates a lightweight agentic system** built as a two-stage architecture combining graph exploration and hypothesis generation (See the figure below). The graph exploration module performs budget-constrained traversal to extract a relevant evidence subgraph, which is then used by the hypothesis generation module to produce traceable investigative insights. The agent is executed under identical conditions across all scenarios, enabling direct comparison. Its performance is assessed using **two complementary metrics**: one measuring the correctness of generated hypotheses against the ground truth, and another evaluating the internal coherency and logical consistency of its reasoning process.  
 
 <p align="center">
-  <img src="docs/system_architecture.png" alt="Figure 1. Agentic System Architecture." width="50%">
+  <img src="docs/system_architecture.png" alt="Figure 1. Agentic System Architecture." width="40%">
 </p>
 <p align="center"><em>Figure 1. Agentic System Architecture.</em></p>
 
