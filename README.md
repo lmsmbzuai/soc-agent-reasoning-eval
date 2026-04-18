@@ -98,7 +98,7 @@ python3 main.py
 1. **Raw outputs:**
 The raw outputs are available in the directory [raw_outputs](results/raw_outputs). These include: 
 * `s1_report.JSON`: A JSON-formatted report containing reasoning paths and hypotheses, with one file per scenario.
-* `scenario_graph_1`: A scenario-specific subgraph used by the agent to generate hypotheses, with one graph per scenario.
+* `scenario_graph_1,.png`: A scenario-specific subgraph used by the agent to generate hypotheses, with one graph per scenario.
 
 2. **Reports**
 Using the raw outputs, two types of reports can be produced:
