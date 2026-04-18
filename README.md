@@ -62,7 +62,7 @@ When running the environment, the experiment begins with the following analyst q
 ```
 Determine whether the workstation-22 (H1) is involved in early-stage compromise or malicious activity.
 ```
-The system then executes the graph exploration module for up to **5 steps**, followed by the hypothesis generation phase. The script will repeat this process for the 3 different scenarios and you can directly modify the settings in [config.py](configs/config.py) directory. Final results are automatically exported to the [raw_outputs](results/raw_outputs) directory.
+The system then executes the graph exploration module for up to **5 steps**, followed by the hypothesis generation phase. The script will repeat this process for the 3 different scenarios and you can directly modify the settings in [config.py](configs/config.py) file. Final results are automatically exported to the [raw_outputs](results/raw_outputs) directory.
 
 1. **Clone the repository:**
 
