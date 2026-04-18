@@ -1,0 +1,25 @@
+{
+  "assessment": "malicious_likely",
+  "hypothesis": {
+    "type": "document_to_powershell_to_external_https",
+    "confidence": 0.85,
+    "evidence": [
+      "H1 queried rare domain D1",
+      "D1 reputation unknown",
+      "D1 resolved to suspicious IP1",
+      "IP1 hosted suspicious self-signed certificate C1",
+      "H1 spawned powershell.exe from winword.exe",
+      "P1 powershell.exe rarity on H1 high",
+      "P1 powershell.exe communicated with IP1 over https",
+      "A1 rare domain query alert on H1",
+      "A2 unusual process execution alert on H1"
+    ],
+    "key_nodes": ["H1", "D1", "IP1", "C1", "P1", "A1", "A2"],
+    "rationale": "Word spawned rare PowerShell on H1, followed by rare domain lookup and HTTPS communication to suspicious infrastructure with a self-signed certificate."
+  },
+  "next_investigation_steps": [
+    "Review winword.exe to powershell.exe command line and child process context on H1",
+    "Collect full connection and DNS timeline for H1 around 2026-04-08T10:03:00Z to 2026-04-08T10:04:15Z",
+    "Examine any files or documents associated with winword.exe execution on H1"
+  ]
+}

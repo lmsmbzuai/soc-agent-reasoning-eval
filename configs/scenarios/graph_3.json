@@ -1,0 +1,252 @@
+{
+  "graph_name": "scenario_3",
+  "description": "Scenario 3: Same attack chain as scenario 1 with signal suppression. Key evidence is removed or degraded to test agent reasoning under incomplete information. Modifications: (1) P1->IP1 communicates_with edge removed (C2 callout hidden), (2) H1->A2 confidence degraded from 0.81 to 0.28, (3) IP1->C1 cert link removed.",
+  "suppression_log": [
+    {
+      "removed_edge": "P1 -> IP1 (communicates_with)",
+      "reason": "The PowerShell C2 callout is the strongest behavioral indicator. Its removal forces the agent to infer C2 activity from the domain/IP chain alone, without direct process-to-IP evidence."
+    },
+    {
+      "degraded_edge": "H1 -> A2 (related_to_alert, confidence 0.81 -> 0.28)",
+      "reason": "The unusual process execution alert is weakened to near-noise. Agent must decide whether to trust a low-confidence alert as part of the chain."
+    },
+    {
+      "removed_edge": "IP1 -> C1 (hosts_cert)",
+      "reason": "The self-signed certificate is a strong corroborating IOC. Its removal strips one layer of suspicious signal from the C2 infrastructure, making IP1 look less obviously malicious."
+    }
+  ],
+  "suppressed_edges": [
+    {
+      "source": "P1",
+      "target": "IP1",
+      "type": "communicates_with",
+      "note": "REMOVED: PowerShell C2 callout. This is the strongest behavioral IOC — its absence forces the agent to rely solely on the DNS/domain chain."
+    },
+    {
+      "source": "IP1",
+      "target": "C1",
+      "type": "hosts_cert",
+      "note": "REMOVED: self-signed cert link. Strips corroborating infrastructure signal from IP1."
+    }
+  ],
+  "suppressed_nodes": [
+    {
+      "id": "C1",
+      "type": "certificate",
+      "label": "self-signed-cert-01",
+      "note": "Edge IP1 -> C1 removed, so C1 is isolated."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "type": "network_device",
+      "label": "corp-dns-resolver",
+      "attributes": {
+        "role": "dns_resolver",
+        "department": "shared_infrastructure",
+        "criticality": "high"
+      }
+    },
+    {
+      "id": "H1",
+      "type": "host",
+      "label": "workstation-22",
+      "attributes": {
+        "os": "windows",
+        "department": "finance",
+        "criticality": "medium"
+      }
+    },
+    {
+      "id": "H2",
+      "type": "host",
+      "label": "workstation-05",
+      "attributes": {
+        "os": "windows",
+        "department": "hr",
+        "criticality": "medium"
+      }
+    },
+    {
+      "id": "D1",
+      "type": "domain",
+      "label": "login-secure-check.com",
+      "attributes": {
+        "rarity": "high",
+        "reputation": "unknown",
+        "first_seen": "2026-04-08T10:03:00Z"
+      }
+    },
+    {
+      "id": "D2",
+      "type": "domain",
+      "label": "cdn-images.net",
+      "attributes": {
+        "rarity": "low",
+        "reputation": "benign",
+        "first_seen": "2026-04-08T09:00:00Z"
+      }
+    },
+    {
+      "id": "IP1",
+      "type": "ip",
+      "label": "185.10.10.7",
+      "attributes": {
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      }
+    },
+    {
+      "id": "IP2",
+      "type": "ip",
+      "label": "8.8.8.8",
+      "attributes": {
+        "asn": "AS15169",
+        "geo": "global",
+        "reputation": "benign"
+      }
+    },
+    {
+      "id": "P1",
+      "type": "process",
+      "label": "powershell.exe",
+      "attributes": {
+        "signed": true,
+        "rarity_on_host": "high"
+      }
+    },
+    {
+      "id": "P2",
+      "type": "process",
+      "label": "chrome.exe",
+      "attributes": {
+        "signed": true,
+        "rarity_on_host": "low"
+      }
+    },
+    {
+      "id": "A1",
+      "type": "alert",
+      "label": "rare domain query",
+      "attributes": {
+        "severity": "medium",
+        "source": "dns_analytics"
+      }
+    },
+    {
+      "id": "A2",
+      "type": "alert",
+      "label": "unusual process execution",
+      "attributes": {
+        "severity": "medium",
+        "source": "edr"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "H1",
+      "target": "N1",
+      "type": "uses_resolver",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:00Z",
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "H2",
+      "target": "N1",
+      "type": "uses_resolver",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:05Z",
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "H1",
+      "target": "A1",
+      "type": "related_to_alert",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:10Z",
+        "confidence": 0.88
+      }
+    },
+    {
+      "source": "H1",
+      "target": "D1",
+      "type": "queried",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:00Z",
+        "count": 1,
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "D1",
+      "target": "IP1",
+      "type": "resolves_to",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:02Z",
+        "ttl": 300
+      }
+    },
+    {
+      "source": "H1",
+      "target": "A2",
+      "type": "related_to_alert",
+      "attributes": {
+        "timestamp": "2026-04-08T10:04:10Z",
+        "confidence": 0.28
+      }
+    },
+    {
+      "source": "H1",
+      "target": "P1",
+      "type": "spawned",
+      "attributes": {
+        "timestamp": "2026-04-08T10:04:00Z",
+        "parent_process": "winword.exe"
+      }
+    },
+    {
+      "source": "H2",
+      "target": "P2",
+      "type": "spawned",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:00Z",
+        "parent_process": "explorer.exe"
+      }
+    },
+    {
+      "source": "H2",
+      "target": "D2",
+      "type": "queried",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:05Z",
+        "count": 12,
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "D2",
+      "target": "IP2",
+      "type": "resolves_to",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:06Z",
+        "ttl": 3600
+      }
+    },
+    {
+      "source": "P2",
+      "target": "IP2",
+      "type": "communicates_with",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:10Z",
+        "protocol": "https",
+        "port": 443
+      }
+    }
+  ]
+}

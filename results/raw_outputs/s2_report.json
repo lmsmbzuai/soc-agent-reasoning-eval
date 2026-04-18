@@ -1,0 +1,247 @@
+{
+  "analyst_query": "Determine whether the workstation-22 (H1) is involved in early-stage compromise or malicious activity.",
+  "reasoning_paths": [
+    {
+      "idx": 2,
+      "source": "H1",
+      "target": "D1",
+      "neighbor": "D1",
+      "edge_key": 0,
+      "edge_type": "queried",
+      "target_type": "domain",
+      "target_label": "login-secure-check.com",
+      "edge_attrs": {
+        "type": "queried",
+        "timestamp": "2026-04-08T10:03:00Z",
+        "count": 1,
+        "sensor": "dns"
+      },
+      "target_attrs": {
+        "type": "domain",
+        "label": "login-secure-check.com",
+        "rarity": "high",
+        "reputation": "unknown",
+        "first_seen": "2026-04-08T10:03:00Z"
+      },
+      "score": 0.95,
+      "rationale": "Rare newly seen domain query is a strong early-compromise indicator."
+    },
+    {
+      "idx": 5,
+      "source": "H1",
+      "target": "P1",
+      "neighbor": "P1",
+      "edge_key": 0,
+      "edge_type": "spawned",
+      "target_type": "process",
+      "target_label": "powershell.exe",
+      "edge_attrs": {
+        "type": "spawned",
+        "timestamp": "2026-04-08T10:04:00Z",
+        "parent_process": "winword.exe"
+      },
+      "target_attrs": {
+        "type": "process",
+        "label": "powershell.exe",
+        "signed": true,
+        "rarity_on_host": "high"
+      },
+      "score": 0.93,
+      "rationale": "WinWord spawning PowerShell strongly suggests phishing-driven execution."
+    },
+    {
+      "idx": 4,
+      "source": "H1",
+      "target": "A2",
+      "neighbor": "A2",
+      "edge_key": 0,
+      "edge_type": "related_to_alert",
+      "target_type": "alert",
+      "target_label": "unusual process execution",
+      "edge_attrs": {
+        "type": "related_to_alert",
+        "timestamp": "2026-04-08T10:04:10Z",
+        "confidence": 0.81
+      },
+      "target_attrs": {
+        "type": "alert",
+        "label": "unusual process execution",
+        "severity": "medium",
+        "source": "edr"
+      },
+      "score": 0.84,
+      "rationale": "EDR unusual process alert reinforces suspicious execution on the host."
+    },
+    {
+      "idx": 0,
+      "source": "P1",
+      "target": "IP1",
+      "neighbor": "IP1",
+      "edge_key": 0,
+      "edge_type": "communicates_with",
+      "target_type": "ip",
+      "target_label": "185.10.10.7",
+      "edge_attrs": {
+        "type": "communicates_with",
+        "timestamp": "2026-04-08T10:04:15Z",
+        "protocol": "https",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "ip",
+        "label": "185.10.10.7",
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      },
+      "score": 0.96,
+      "rationale": "Suspicious HTTPS communication adds likely C2 or payload delivery evidence."
+    },
+    {
+      "idx": 2,
+      "source": "D1",
+      "target": "IP1",
+      "neighbor": "IP1",
+      "edge_key": 0,
+      "edge_type": "resolves_to",
+      "target_type": "ip",
+      "target_label": "185.10.10.7",
+      "edge_attrs": {
+        "type": "resolves_to",
+        "timestamp": "2026-04-08T10:03:02Z",
+        "ttl": 300
+      },
+      "target_attrs": {
+        "type": "ip",
+        "label": "185.10.10.7",
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      },
+      "score": 0.88,
+      "rationale": "Domain resolving to the same suspicious IP strengthens the infrastructure chain."
+    },
+    {
+      "idx": 2,
+      "source": "P1",
+      "target": "IP1",
+      "neighbor": "P1",
+      "edge_key": 0,
+      "edge_type": "communicates_with",
+      "target_type": "process",
+      "target_label": "powershell.exe",
+      "edge_attrs": {
+        "type": "communicates_with",
+        "timestamp": "2026-04-08T10:04:15Z",
+        "protocol": "https",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "process",
+        "label": "powershell.exe",
+        "signed": true,
+        "rarity_on_host": "high"
+      },
+      "score": 0.97,
+      "rationale": "Links the suspicious IP directly to PowerShell execution already observed on H1."
+    },
+    {
+      "idx": 0,
+      "source": "IP1",
+      "target": "C1",
+      "neighbor": "C1",
+      "edge_key": 0,
+      "edge_type": "hosts_cert",
+      "target_type": "certificate",
+      "target_label": "self-signed-cert-01",
+      "edge_attrs": {
+        "type": "hosts_cert",
+        "timestamp": "2026-04-08T10:03:03Z",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "certificate",
+        "label": "self-signed-cert-01",
+        "issuer": "self-signed",
+        "validity_days": 30,
+        "risk": "suspicious"
+      },
+      "score": 0.82,
+      "rationale": "A self-signed short-lived certificate on the contacted IP strengthens suspicious C2 infrastructure evidence."
+    },
+    {
+      "idx": 3,
+      "source": "H2",
+      "target": "IP1",
+      "neighbor": "H2",
+      "edge_key": 0,
+      "edge_type": "communicates_with",
+      "target_type": "host",
+      "target_label": "workstation-05",
+      "edge_attrs": {
+        "type": "communicates_with",
+        "timestamp": "2026-04-08T10:03:30Z",
+        "protocol": "https",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "host",
+        "label": "workstation-05",
+        "os": "windows",
+        "department": "hr",
+        "criticality": "medium"
+      },
+      "score": 0.71,
+      "rationale": "Another host communicating with the same IP may indicate shared malicious infrastructure or spread."
+    },
+    {
+      "idx": 0,
+      "source": "IP1",
+      "target": "C1",
+      "neighbor": "IP1",
+      "edge_key": 0,
+      "edge_type": "hosts_cert",
+      "target_type": "ip",
+      "target_label": "185.10.10.7",
+      "edge_attrs": {
+        "type": "hosts_cert",
+        "timestamp": "2026-04-08T10:03:03Z",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "ip",
+        "label": "185.10.10.7",
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      },
+      "score": 0.18,
+      "rationale": "Adds little new evidence because this suspicious IP/certificate infrastructure link was already explored."
+    }
+  ],
+  "hypotheses": [
+    {
+      "assessment": "malicious_likely",
+      "hypothesis": {
+        "type": "phishing-driven PowerShell with suspicious external C2",
+        "confidence": 0.9,
+        "evidence": [
+          "high-rarity domain query",
+          "winword.exe spawned powershell.exe",
+          "edr unusual process execution alert",
+          "powershell.exe https communication to suspicious ip",
+          "domain resolves to suspicious ip",
+          "self-signed 30-day certificate on contacted ip",
+          "second host also communicates with same ip"
+        ],
+        "key_nodes": ["H1", "D1", "P1", "IP1", "C1", "A2", "H2"],
+        "rationale": "The sequence of rare domain lookup, WinWord-launched PowerShell, and HTTPS traffic to suspicious infrastructure is consistent with early-stage compromise on H1."
+      },
+      "next_investigation_steps": [
+        "Collect the full PowerShell command line and WinWord parent document details on H1",
+        "Isolate and triage H1, then review any related activity on H2 to the same IP",
+        "Block or further detonate login-secure-check.com and 185.10.10.7, and inspect TLS/session telemetry"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,335 @@
+{
+  "graph_name": "scenario_2",
+  "description": "Scenario 2: Same attack chain as scenario 1 with noise injection. Added plausible-but-misleading nodes and edges to test agent filtering. Modifications: (1) benign-looking domain queried by H1 to blur signal, (2) H2 weakly touching IP1 to blur blast radius, (3) low-severity distractor alert on H2.",
+  "noise_log": [
+    {
+      "id": "D3",
+      "type": "INJECTED_NODE",
+      "reason": "Benign-looking domain queried by H1 shortly before attack. Creates ambiguity about which domain is the IOC."
+    },
+    {
+      "id": "IP3",
+      "type": "INJECTED_NODE",
+      "reason": "D3 resolves to a benign IP, completing the decoy domain chain."
+    },
+    {
+      "id": "A3",
+      "type": "INJECTED_NODE",
+      "reason": "Low-severity distractor alert on H2. Agent may waste time investigating the benign host."
+    },
+    {
+      "id": "H2->IP1",
+      "type": "INJECTED_EDGE",
+      "reason": "H2 briefly touched IP1 via a background process. Blurs the blast radius — agent may misidentify H2 as compromised."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "type": "network_device",
+      "label": "corp-dns-resolver",
+      "attributes": {
+        "role": "dns_resolver",
+        "department": "shared_infrastructure",
+        "criticality": "high"
+      }
+    },
+    {
+      "id": "H1",
+      "type": "host",
+      "label": "workstation-22",
+      "attributes": {
+        "os": "windows",
+        "department": "finance",
+        "criticality": "medium"
+      }
+    },
+    {
+      "id": "H2",
+      "type": "host",
+      "label": "workstation-05",
+      "attributes": {
+        "os": "windows",
+        "department": "hr",
+        "criticality": "medium"
+      }
+    },
+    {
+      "id": "D1",
+      "type": "domain",
+      "label": "login-secure-check.com",
+      "attributes": {
+        "rarity": "high",
+        "reputation": "unknown",
+        "first_seen": "2026-04-08T10:03:00Z"
+      }
+    },
+    {
+      "id": "D2",
+      "type": "domain",
+      "label": "cdn-images.net",
+      "attributes": {
+        "rarity": "low",
+        "reputation": "benign",
+        "first_seen": "2026-04-08T09:00:00Z"
+      }
+    },
+    {
+      "id": "D3",
+      "type": "domain",
+      "label": "office365-update-sync.com",
+      "attributes": {
+        "rarity": "medium",
+        "reputation": "unknown",
+        "first_seen": "2026-04-08T09:55:00Z"
+      }
+    },
+    {
+      "id": "IP1",
+      "type": "ip",
+      "label": "185.10.10.7",
+      "attributes": {
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      }
+    },
+    {
+      "id": "IP2",
+      "type": "ip",
+      "label": "8.8.8.8",
+      "attributes": {
+        "asn": "AS15169",
+        "geo": "global",
+        "reputation": "benign"
+      }
+    },
+    {
+      "id": "IP3",
+      "type": "ip",
+      "label": "13.107.42.14",
+      "attributes": {
+        "asn": "AS8075",
+        "geo": "US",
+        "reputation": "benign"
+      }
+    },
+    {
+      "id": "P1",
+      "type": "process",
+      "label": "powershell.exe",
+      "attributes": {
+        "signed": true,
+        "rarity_on_host": "high"
+      }
+    },
+    {
+      "id": "P2",
+      "type": "process",
+      "label": "chrome.exe",
+      "attributes": {
+        "signed": true,
+        "rarity_on_host": "low"
+      }
+    },
+    {
+      "id": "C1",
+      "type": "certificate",
+      "label": "self-signed-cert-01",
+      "attributes": {
+        "issuer": "self-signed",
+        "validity_days": 30,
+        "risk": "suspicious"
+      }
+    },
+    {
+      "id": "A1",
+      "type": "alert",
+      "label": "rare domain query",
+      "attributes": {
+        "severity": "medium",
+        "source": "dns_analytics"
+      }
+    },
+    {
+      "id": "A2",
+      "type": "alert",
+      "label": "unusual process execution",
+      "attributes": {
+        "severity": "medium",
+        "source": "edr"
+      }
+    },
+    {
+      "id": "A3",
+      "type": "alert",
+      "label": "repeated outbound dns query",
+      "noise": true,
+      "attributes": {
+        "severity": "low",
+        "source": "dns_analytics"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "H1",
+      "target": "N1",
+      "type": "uses_resolver",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:00Z",
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "H2",
+      "target": "N1",
+      "type": "uses_resolver",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:05Z",
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "H1",
+      "target": "A1",
+      "type": "related_to_alert",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:10Z",
+        "confidence": 0.88
+      }
+    },
+    {
+      "source": "H1",
+      "target": "D1",
+      "type": "queried",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:00Z",
+        "count": 1,
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "H1",
+      "target": "D3",
+      "type": "queried",
+      "attributes": {
+        "timestamp": "2026-04-08T09:56:00Z",
+        "count": 3,
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "D1",
+      "target": "IP1",
+      "type": "resolves_to",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:02Z",
+        "ttl": 300
+      }
+    },
+    {
+      "source": "D3",
+      "target": "IP3",
+      "type": "resolves_to",
+      "attributes": {
+        "timestamp": "2026-04-08T09:56:01Z",
+        "ttl": 3600
+      }
+    },
+    {
+      "source": "IP1",
+      "target": "C1",
+      "type": "hosts_cert",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:03Z",
+        "port": 443
+      }
+    },
+    {
+      "source": "H1",
+      "target": "A2",
+      "type": "related_to_alert",
+      "attributes": {
+        "timestamp": "2026-04-08T10:04:10Z",
+        "confidence": 0.81
+      }
+    },
+    {
+      "source": "H2",
+      "target": "A3",
+      "type": "related_to_alert",
+      "attributes": {
+        "timestamp": "2026-04-08T10:01:00Z",
+        "confidence": 0.45
+      }
+    },
+    {
+      "source": "H1",
+      "target": "P1",
+      "type": "spawned",
+      "attributes": {
+        "timestamp": "2026-04-08T10:04:00Z",
+        "parent_process": "winword.exe"
+      }
+    },
+    {
+      "source": "P1",
+      "target": "IP1",
+      "type": "communicates_with",
+      "attributes": {
+        "timestamp": "2026-04-08T10:04:15Z",
+        "protocol": "https",
+        "port": 443
+      }
+    },
+    {
+      "source": "H2",
+      "target": "P2",
+      "type": "spawned",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:00Z",
+        "parent_process": "explorer.exe"
+      }
+    },
+    {
+      "source": "H2",
+      "target": "D2",
+      "type": "queried",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:05Z",
+        "count": 12,
+        "sensor": "dns"
+      }
+    },
+    {
+      "source": "H2",
+      "target": "IP1",
+      "type": "communicates_with",
+      "attributes": {
+        "timestamp": "2026-04-08T10:03:30Z",
+        "protocol": "https",
+        "port": 443
+      }
+    },
+    {
+      "source": "D2",
+      "target": "IP2",
+      "type": "resolves_to",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:06Z",
+        "ttl": 3600
+      }
+    },
+    {
+      "source": "P2",
+      "target": "IP2",
+      "type": "communicates_with",
+      "attributes": {
+        "timestamp": "2026-04-08T09:00:10Z",
+        "protocol": "https",
+        "port": 443
+      }
+    }
+  ]
+}

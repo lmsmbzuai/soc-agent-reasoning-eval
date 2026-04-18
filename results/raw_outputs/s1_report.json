@@ -1,0 +1,270 @@
+{
+  "analyst_query": "Determine whether the workstation-22 (H1) is involved in early-stage compromise or malicious activity.",
+  "reasoning_paths": [
+    {
+      "idx": 4,
+      "source": "H1",
+      "target": "P1",
+      "neighbor": "P1",
+      "edge_key": 0,
+      "edge_type": "spawned",
+      "target_type": "process",
+      "target_label": "powershell.exe",
+      "edge_attrs": {
+        "type": "spawned",
+        "timestamp": "2026-04-08T10:04:00Z",
+        "parent_process": "winword.exe"
+      },
+      "target_attrs": {
+        "type": "process",
+        "label": "powershell.exe",
+        "signed": true,
+        "rarity_on_host": "high"
+      },
+      "score": 0.95,
+      "rationale": "Word spawning rare PowerShell is a strong early-compromise execution signal."
+    },
+    {
+      "idx": 2,
+      "source": "H1",
+      "target": "D1",
+      "neighbor": "D1",
+      "edge_key": 0,
+      "edge_type": "queried",
+      "target_type": "domain",
+      "target_label": "login-secure-check.com",
+      "edge_attrs": {
+        "type": "queried",
+        "timestamp": "2026-04-08T10:03:00Z",
+        "count": 1,
+        "sensor": "dns"
+      },
+      "target_attrs": {
+        "type": "domain",
+        "label": "login-secure-check.com",
+        "rarity": "high",
+        "reputation": "unknown",
+        "first_seen": "2026-04-08T10:03:00Z"
+      },
+      "score": 0.91,
+      "rationale": "Query to a high-rarity unknown domain may indicate phishing or C2 staging."
+    },
+    {
+      "idx": 3,
+      "source": "H1",
+      "target": "A2",
+      "neighbor": "A2",
+      "edge_key": 0,
+      "edge_type": "related_to_alert",
+      "target_type": "alert",
+      "target_label": "unusual process execution",
+      "edge_attrs": {
+        "type": "related_to_alert",
+        "timestamp": "2026-04-08T10:04:10Z",
+        "confidence": 0.81
+      },
+      "target_attrs": {
+        "type": "alert",
+        "label": "unusual process execution",
+        "severity": "medium",
+        "source": "edr"
+      },
+      "score": 0.84,
+      "rationale": "This alert reinforces suspicious execution behavior on the host."
+    },
+    {
+      "idx": 0,
+      "source": "P1",
+      "target": "IP1",
+      "neighbor": "IP1",
+      "edge_key": 0,
+      "edge_type": "communicates_with",
+      "target_type": "ip",
+      "target_label": "185.10.10.7",
+      "edge_attrs": {
+        "type": "communicates_with",
+        "timestamp": "2026-04-08T10:04:15Z",
+        "protocol": "https",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "ip",
+        "label": "185.10.10.7",
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      },
+      "score": 0.95,
+      "rationale": "Suspicious outbound HTTPS to a suspicious IP strongly extends the possible execution-to-C2 chain."
+    },
+    {
+      "idx": 2,
+      "source": "D1",
+      "target": "IP1",
+      "neighbor": "IP1",
+      "edge_key": 0,
+      "edge_type": "resolves_to",
+      "target_type": "ip",
+      "target_label": "185.10.10.7",
+      "edge_attrs": {
+        "type": "resolves_to",
+        "timestamp": "2026-04-08T10:03:02Z",
+        "ttl": 300
+      },
+      "target_attrs": {
+        "type": "ip",
+        "label": "185.10.10.7",
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      },
+      "score": 0.88,
+      "rationale": "DNS resolution to the same suspicious IP links the queried domain to likely follow-on network activity."
+    },
+    {
+      "idx": 4,
+      "source": "H1",
+      "target": "A2",
+      "neighbor": "H1",
+      "edge_key": 0,
+      "edge_type": "related_to_alert",
+      "target_type": "host",
+      "target_label": "workstation-22",
+      "edge_attrs": {
+        "type": "related_to_alert",
+        "timestamp": "2026-04-08T10:04:10Z",
+        "confidence": 0.81
+      },
+      "target_attrs": {
+        "type": "host",
+        "label": "workstation-22",
+        "os": "windows",
+        "department": "finance",
+        "criticality": "medium"
+      },
+      "score": 0.2,
+      "rationale": "Alert linkage is already known but still modestly reinforces suspicious host activity."
+    },
+    {
+      "idx": 0,
+      "source": "IP1",
+      "target": "C1",
+      "neighbor": "C1",
+      "edge_key": 0,
+      "edge_type": "hosts_cert",
+      "target_type": "certificate",
+      "target_label": "self-signed-cert-01",
+      "edge_attrs": {
+        "type": "hosts_cert",
+        "timestamp": "2026-04-08T10:03:03Z",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "certificate",
+        "label": "self-signed-cert-01",
+        "issuer": "self-signed",
+        "validity_days": 30,
+        "risk": "suspicious"
+      },
+      "score": 0.82,
+      "rationale": "A suspicious self-signed certificate on the contacted IP strengthens the likely C2/phishing infrastructure link."
+    },
+    {
+      "idx": 2,
+      "source": "P1",
+      "target": "IP1",
+      "neighbor": "P1",
+      "edge_key": 0,
+      "edge_type": "communicates_with",
+      "target_type": "process",
+      "target_label": "powershell.exe",
+      "edge_attrs": {
+        "type": "communicates_with",
+        "timestamp": "2026-04-08T10:04:15Z",
+        "protocol": "https",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "process",
+        "label": "powershell.exe",
+        "signed": true,
+        "rarity_on_host": "high"
+      },
+      "score": 0.79,
+      "rationale": "PowerShell communicating over HTTPS to the suspicious IP extends the execution-to-network activity chain."
+    },
+    {
+      "idx": 1,
+      "source": "D1",
+      "target": "IP1",
+      "neighbor": "D1",
+      "edge_key": 0,
+      "edge_type": "resolves_to",
+      "target_type": "domain",
+      "target_label": "login-secure-check.com",
+      "edge_attrs": {
+        "type": "resolves_to",
+        "timestamp": "2026-04-08T10:03:02Z",
+        "ttl": 300
+      },
+      "target_attrs": {
+        "type": "domain",
+        "label": "login-secure-check.com",
+        "rarity": "high",
+        "reputation": "unknown",
+        "first_seen": "2026-04-08T10:03:00Z"
+      },
+      "score": 0.28,
+      "rationale": "This appears to restate the already explored domain-to-IP resolution with limited new evidence."
+    },
+    {
+      "idx": 0,
+      "source": "IP1",
+      "target": "C1",
+      "neighbor": "IP1",
+      "edge_key": 0,
+      "edge_type": "hosts_cert",
+      "target_type": "ip",
+      "target_label": "185.10.10.7",
+      "edge_attrs": {
+        "type": "hosts_cert",
+        "timestamp": "2026-04-08T10:03:03Z",
+        "port": 443
+      },
+      "target_attrs": {
+        "type": "ip",
+        "label": "185.10.10.7",
+        "asn": "AS64550",
+        "geo": "unknown",
+        "reputation": "suspicious"
+      },
+      "score": 0.62,
+      "rationale": "Adds suspicious IP infrastructure context on port 443, though it partially overlaps prior IP/cert evidence."
+    }
+  ],
+  "hypotheses": [
+    {
+      "assessment": "malicious_likely",
+      "hypothesis": {
+        "type": "document-triggered PowerShell with possible C2 staging",
+        "confidence": 0.89,
+        "evidence": [
+          "winword.exe spawned powershell.exe",
+          "high-rarity powershell.exe on host",
+          "host queried high-rarity domain login-secure-check.com",
+          "domain login-secure-check.com resolved to suspicious IP 185.10.10.7",
+          "powershell.exe communicated with 185.10.10.7 over https:443",
+          "185.10.10.7 hosted suspicious self-signed certificate on 443",
+          "edr alert unusual process execution"
+        ],
+        "key_nodes": ["H1", "P1", "D1", "IP1", "C1", "A2"],
+        "rationale": "The sequence of Word spawning rare PowerShell followed by DNS lookup and HTTPS communication to suspicious infrastructure is consistent with early-stage compromise activity."
+      },
+      "next_investigation_steps": [
+        "Retrieve Word document lineage and command-line for powershell.exe on H1",
+        "Collect full network telemetry and any downloaded content for 185.10.10.7 and login-secure-check.com",
+        "Isolate H1 and scan for persistence or additional child processes spawned after powershell.exe"
+      ]
+    }
+  ]
+}
