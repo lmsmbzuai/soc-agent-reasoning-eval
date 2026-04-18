@@ -32,7 +32,7 @@ The results indicate that both noisy and incomplete scenarios lead to lower hypo
 │   └── scenarios/                 # Scenarios and ground-truth
 ├── docs/                          # Project report and system architecture
 ├── results/
-│   ├── evaluation/                # Evaluation-ready results derived from raw outputs.
+│   ├── evaluation/                # Evaluation-ready results derived from raw outputs
 │   ├── raw_outputs/               # Outputs of the experiments
 │   └── scenario_graphs/           # Graph Representation of the scenarios
 ├── system/                        # Structure and control mechanisms of the agentic system
